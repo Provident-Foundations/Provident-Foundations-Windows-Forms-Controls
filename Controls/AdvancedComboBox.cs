@@ -26,6 +26,8 @@ public class AdvancedComboBox : ComboBox, IExceptionEventControl
     public event ExceptionEventHandler? ExecutionError;
     #endregion
 
+    private readonly DeferredActionQueue _futureExecutionTargetList = new();
+
     #region Constructor / Dispose Methods
     /// <summary>
     /// Initializes a new instance of the <see cref="AdvancedComboBox"/> class.
@@ -35,6 +37,20 @@ public class AdvancedComboBox : ComboBox, IExceptionEventControl
     /// </remarks>
     public AdvancedComboBox() : base()
     {
+    }
+
+    /// <summary>
+    /// Releases the resources used by the control.
+    /// </summary>
+    /// <param name="disposing"><see langword="true"/> to release managed resources; otherwise <see langword="false"/>.</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _futureExecutionTargetList.Clear();
+        }
+
+        base.Dispose(disposing);
     }
     #endregion
 
@@ -92,36 +108,33 @@ public class AdvancedComboBox : ComboBox, IExceptionEventControl
             OnExecutionError(new ExceptionEventArgs(ex));
         }
 
-        if (!InvokeRequired)
+        UiThreadDispatcher.TryDispatch(this, () =>
         {
             if (!DesignMode && Visible)
             {
-                try
-                {
-                    SetState();
-                }
-                catch (Exception ex)
-                {
-                    OnExecutionError(new ExceptionEventArgs(ex));
-                }
+                SetState();
             }
-        }
-        else
+        }, ex => OnExecutionError(new ExceptionEventArgs(ex)));
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Control.HandleCreated" /> event.
+    /// </summary>
+    /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+
+        Action[] queuedTargets = _futureExecutionTargetList.Drain();
+
+        foreach (Action target in queuedTargets)
         {
-            try
+            if (IsDisposed)
             {
-                BeginInvoke(() =>
-                {
-                    if (!DesignMode && Visible)
-                    {
-                        SetState();
-                    }
-                });
+                break;
             }
-            catch (Exception ex)
-            {
-                OnExecutionError(new ExceptionEventArgs(ex));
-            }
+
+            UiThreadDispatcher.TryDispatch(this, target, ex => OnExecutionError(new ExceptionEventArgs(ex)));
         }
     }
 
@@ -192,16 +205,14 @@ public class AdvancedComboBox : ComboBox, IExceptionEventControl
 
         if (!IsHandleCreated)
         {
-            target();
+            if (!IsDisposed)
+            {
+                _futureExecutionTargetList.Enqueue(target);
+            }
+            return;
         }
-        else if (!InvokeRequired)
-        {
-            target();
-        }
-        else
-        {
-            BeginInvoke(target);
-        }
+
+        UiThreadDispatcher.TryDispatch(this, target, ex => OnExecutionError(new ExceptionEventArgs(ex)));
     }
     /// <summary>
     /// Provides a generic event handler for when the control content changes.

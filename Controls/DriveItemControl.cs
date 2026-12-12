@@ -36,6 +36,9 @@ public class DriveItemControl : ProvidentControlBase
     /// The selected flag.
     /// </summary>
     private bool _selected;
+    private SolidBrush? _hoverBackgroundBrush;
+    private SolidBrush? _selectedBackgroundBrush;
+    private SolidBrush? _barBackgroundBrush;
     #endregion
 
     #region Constructor / Dispose Methods
@@ -66,6 +69,16 @@ public class DriveItemControl : ProvidentControlBase
     /// </param>
     protected override void Dispose(bool disposing)
     {
+        if (disposing)
+        {
+            _hoverBackgroundBrush?.Dispose();
+            _selectedBackgroundBrush?.Dispose();
+            _barBackgroundBrush?.Dispose();
+            _hoverBackgroundBrush = null;
+            _selectedBackgroundBrush = null;
+            _barBackgroundBrush = null;
+        }
+
         _info = null;
         _driveLetter = null;
         base.Dispose(disposing);
@@ -263,10 +276,14 @@ public class DriveItemControl : ProvidentControlBase
         g.DrawRectangle(SystemPens.HotTrack, rect);
 
         // Fill the inside.
-        using (SolidBrush backgroundBrush = new SolidBrush(transHotTrackColor))
+        ref SolidBrush? backgroundBrush = ref (_selected ? ref _selectedBackgroundBrush : ref _hoverBackgroundBrush);
+        if (backgroundBrush == null || backgroundBrush.Color != transHotTrackColor)
         {
-            g.FillRectangle(backgroundBrush, rect);
+            SolidBrush brush = new(transHotTrackColor);
+            backgroundBrush?.Dispose();
+            backgroundBrush = brush;
         }
+        g.FillRectangle(backgroundBrush, rect);
     }
     /// <summary>
     /// Draws the normal background of the control.
@@ -361,10 +378,13 @@ public class DriveItemControl : ProvidentControlBase
             Color backColor = Color.FromArgb(50, SystemColors.GrayText.R, SystemColors.GrayText.G,
                 SystemColors.GrayText.B);
 
-            using (SolidBrush backBrush = new SolidBrush(backColor))
+            if (_barBackgroundBrush == null || _barBackgroundBrush.Color != backColor)
             {
-                g.FillRectangle(backBrush, rect);
+                SolidBrush brush = new(backColor);
+                _barBackgroundBrush?.Dispose();
+                _barBackgroundBrush = brush;
             }
+            g.FillRectangle(_barBackgroundBrush, rect);
 
             // Fill the percentage rectangle.
             rect = new Rectangle(52, 18, (int)(rect.Width * pcnt), 10);

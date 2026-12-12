@@ -56,7 +56,7 @@ public class ProvidentContainerPanel : ContainerControl, IExceptionEventControl
     /// Points to a method to be executed only once the handle for the
     /// control is created.
     /// </summary>
-    private List<Action>? _futureExecutionTargetList;
+    private DeferredActionQueue? _futureExecutionTargetList;
 
     /// <summary>
     /// The service to display message boxes to the user.
@@ -91,8 +91,8 @@ public class ProvidentContainerPanel : ContainerControl, IExceptionEventControl
         // Capture the type name of the instance for future logging / error reporting.
         _typeName = GetType().Name;
 
-        // Create the list to store method calls to be executed in the future on the main thread.
-        _futureExecutionTargetList = [];
+        // Create the queue to store method calls to execute after the handle is created.
+        _futureExecutionTargetList = new DeferredActionQueue();
 
     }
     /// <summary>
@@ -129,8 +129,8 @@ public class ProvidentContainerPanel : ContainerControl, IExceptionEventControl
         // Capture the type name of the instance for future logging / error reporting.
         _typeName = GetType().Name;
 
-        // Create the list to store method calls to be executed in the future on the main thread.
-        _futureExecutionTargetList = [];
+        // Create the queue to store method calls to execute after the handle is created.
+        _futureExecutionTargetList = new DeferredActionQueue();
     }
 
     /// <summary>
@@ -244,9 +244,10 @@ public class ProvidentContainerPanel : ContainerControl, IExceptionEventControl
 
         // If there are any methods(s) waiting to be executed, execute them
         // now that the window handle has been created.
-        if (!DesignMode && _futureExecutionTargetList != null && _futureExecutionTargetList.Count > 0)
+        Action[] queuedTargets = _futureExecutionTargetList?.Drain() ?? [];
+        if (!DesignMode && queuedTargets.Length > 0)
         {
-            foreach (Action methodPointer in _futureExecutionTargetList)
+            foreach (Action methodPointer in queuedTargets)
             {
                 try
                 {
@@ -305,46 +306,18 @@ public class ProvidentContainerPanel : ContainerControl, IExceptionEventControl
         {
             // We have to wait for the handle to be created before this
             // method can be invoked.
-            _futureExecutionTargetList ??= [];
+            _futureExecutionTargetList ??= new DeferredActionQueue();
             if (_futureExecutionTargetList != null && !IsDisposed)
             {
-                _futureExecutionTargetList.Add(target);
+                _futureExecutionTargetList.Enqueue(target);
             }
         }
         else
         {
-            if (!InvokeRequired)
+            UiThreadDispatcher.TryDispatch(this, target, ex =>
             {
-                try
-                {
-                    target();
-                }
-                catch (Exception ex)
-                {
-                    OnExecutionError(new ExceptionEventArgs(ex));
-                }
-            }
-            else
-            {
-                try
-                {
-                    BeginInvoke(() =>
-                    {
-                        try
-                        {
-                            target();
-                        }
-                        catch (Exception ex)
-                        {
-                            OnExecutionError(new ExceptionEventArgs(ex));
-                        }
-                    });
-                }
-                catch (Exception ex)
-                {
-                    OnExecutionError(new ExceptionEventArgs(ex));
-                }
-            }
+                OnExecutionError(new ExceptionEventArgs(ex));
+            });
         }
     }
     /// <summary>

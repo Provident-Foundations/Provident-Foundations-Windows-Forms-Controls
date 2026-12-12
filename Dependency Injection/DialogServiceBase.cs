@@ -1,4 +1,5 @@
 ﻿using Provident.Foundations.Abstractions.Logging;
+using Provident.Foundations.WinForms.Controls;
 
 namespace Provident.Foundations.WinForms.DependencyInjection
 {
@@ -23,7 +24,7 @@ namespace Provident.Foundations.WinForms.DependencyInjection
         /// <summary>
         /// The future execution target list for when invoked when not in the main thread.
         /// </summary>
-        private List<Action>? _futureExecutionTargetList;
+        private DeferredActionQueue? _futureExecutionTargetList;
         #endregion
 
         #region Constructor / Dispose Methods
@@ -105,45 +106,16 @@ namespace Provident.Foundations.WinForms.DependencyInjection
                 {
                     // We have to wait for the handle to be created before this
                     // method can be invoked.
-                    _futureExecutionTargetList ??= [];
-
+                    _futureExecutionTargetList ??= new DeferredActionQueue();
                     if (_futureExecutionTargetList != null && !IsDisposed)
-                        _futureExecutionTargetList.Add(target);
+                        _futureExecutionTargetList.Enqueue(target);
                 }
                 else
                 {
-                    if (!_control.InvokeRequired)
+                    UiThreadDispatcher.TryDispatch(_control, target, ex =>
                     {
-                        try
-                        {
-                            target();
-                        }
-                        catch (Exception ex)
-                        {
-                            LogError(ex, "An exception occurred while executing a method in the main UI thread.");
-                        }
-                    }
-                    else
-                    {
-                        try
-                        {
-                            _control.BeginInvoke(() =>
-                            {
-                                try
-                                {
-                                    target();
-                                }
-                                catch (Exception ex)
-                                {
-                                    LogError(ex, "An exception occurred while executing a method in the main UI thread.");
-                                }
-                            });
-                        }
-                        catch (Exception ex)
-                        {
-                            LogError(ex, "An exception occurred while executing a method in the main UI thread.");
-                        }
-                    }
+                        LogError(ex, "An exception occurred while executing a method in the main UI thread.");
+                    });
                 }
             }
         }
@@ -194,8 +166,15 @@ namespace Provident.Foundations.WinForms.DependencyInjection
             }
             else
             {
-                return (DialogResult)_control.Invoke(() =>
-                    MessageBox.Show(message, caption, buttons, icon));
+                try
+                {
+                    return (DialogResult)_control.Invoke(() =>
+                        MessageBox.Show(message, caption, buttons, icon));
+                }
+                catch (InvalidOperationException)
+                {
+                    return DialogResult.None;
+                }
             }
         }
         #endregion
@@ -216,9 +195,10 @@ namespace Provident.Foundations.WinForms.DependencyInjection
             _control.HandleCreated -= HandleControlCreated;
             // If there are any methods(s) waiting to be executed, execute them
             // now that the window handle has been created.
-            if (_futureExecutionTargetList != null && _futureExecutionTargetList.Count > 0)
+            Action[] queuedTargets = _futureExecutionTargetList?.Drain() ?? [];
+            if (queuedTargets.Length > 0)
             {
-                foreach (Action methodPointer in _futureExecutionTargetList)
+                foreach (Action methodPointer in queuedTargets)
                 {
                     try
                     {
@@ -229,7 +209,6 @@ namespace Provident.Foundations.WinForms.DependencyInjection
                         LogError(ex, "An exception occurred while executing deferred actions after the control's handle has been created.");
                     }
                 }
-                _futureExecutionTargetList?.Clear();
             }
 
         }

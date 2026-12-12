@@ -5,6 +5,7 @@ using Provident.Foundations.Events.Delegates;
 using Provident.Foundations.Logging;
 using Provident.Foundations.WinForms;
 using Provident.Foundations.WinForms.MessageBoxService;
+using Provident.Foundations.WinForms.Controls;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.Versioning;
@@ -74,7 +75,7 @@ public partial class ProvidentDialogBase : Form
     /// Points to a method to be executed only once the handle for the
     /// dialog is created.
     /// </summary>
-    private readonly List<Action> _futureExecutionTargetList;
+    private readonly DeferredActionQueue _futureExecutionTargetList;
 
     /// <summary>
     /// Logger instance.
@@ -102,7 +103,7 @@ public partial class ProvidentDialogBase : Form
         SetDefaultFont();
 
         // Create the list to store method calls to be executed in the future on the main thread.
-        _futureExecutionTargetList = [];
+        _futureExecutionTargetList = new DeferredActionQueue();
     }
 
     /// <summary>
@@ -188,9 +189,10 @@ public partial class ProvidentDialogBase : Form
 
         // If there are any methods(s) waiting to be executed, execute them
         // now that the window handle has been created.
-        if (!DesignMode && _futureExecutionTargetList.Count > 0)
+        Action[] queuedTargets = _futureExecutionTargetList.Drain();
+        if (!DesignMode && queuedTargets.Length > 0)
         {
-            foreach (Action methodPointer in _futureExecutionTargetList)
+            foreach (Action methodPointer in queuedTargets)
             {
                 try
                 {
@@ -202,7 +204,6 @@ public partial class ProvidentDialogBase : Form
                     OnExecutionError(new ExceptionEventArgs(ex));
                 }
             }
-            _futureExecutionTargetList.Clear();
         }
     }
 
@@ -296,47 +297,17 @@ public partial class ProvidentDialogBase : Form
             // method can be invoked.
             if (!IsDisposed)
             {
-                _futureExecutionTargetList.Add(target);
+                _futureExecutionTargetList.Enqueue(target);
             }
         }
         else
+        {
+            UiThreadDispatcher.TryDispatch(this, target, ex =>
             {
-                if (!InvokeRequired)
-                {
-                    try
-                    {
-                        target();
-                    }
-                    catch (Exception ex)
-                    {
-                        LogError(ex);
-                        OnExecutionError(new ExceptionEventArgs(ex));
-                    }
-                }
-                else
-                {
-                    try
-                    {
-                        BeginInvoke(() =>
-                        {
-                            try
-                            {
-                                target();
-                            }
-                            catch (Exception ex)
-                            {
-                                LogError(ex);
-                                OnExecutionError(new ExceptionEventArgs(ex));
-                            }
-                        });
-                    }
-                    catch (Exception ex)
-                    {
-                        LogError(ex);
-                        OnExecutionError(new ExceptionEventArgs(ex));
-                    }
-                }
-            }
+                LogError(ex);
+                OnExecutionError(new ExceptionEventArgs(ex));
+            });
+        }
     }
 
     /// <summary>

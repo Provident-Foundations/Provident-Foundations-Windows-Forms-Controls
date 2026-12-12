@@ -71,7 +71,7 @@ public class SimpleGaugeControl : ProvidentControlBase
         _borderPen = null;
         _font = null;
         _backColorBrush = null;
-        base.Dispose(false);
+        base.Dispose(disposing);
     }
     #endregion
 
@@ -152,7 +152,7 @@ public class SimpleGaugeControl : ProvidentControlBase
         int height = Height - 8;
         Graphics g = e.Graphics;
 
-        g.CompositingMode = CompositingMode.SourceCopy;
+        g.CompositingMode = CompositingMode.SourceOver;
         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.SmoothingMode = SmoothingMode.HighQuality;
@@ -201,9 +201,7 @@ public class SimpleGaugeControl : ProvidentControlBase
         Size = new Size(300, 100);
 
         _borderPen = new Pen(Color.Gray, 3);
-        BackColor = Color.Black;
         ForeColor = Color.Aquamarine;
-        _backColorBrush = new SolidBrush(BackColor);
 
         this.ResumeLayout(false);
 

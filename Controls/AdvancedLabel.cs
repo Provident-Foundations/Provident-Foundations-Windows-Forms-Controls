@@ -357,7 +357,7 @@ public sealed class AdvancedLabel : Label, IExceptionEventControl
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.TextContrast = 0;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            g.CompositingMode = CompositingMode.SourceCopy;
+            g.CompositingMode = CompositingMode.SourceOver;
             g.CompositingQuality = CompositingQuality.HighQuality;
         }
         catch(Exception ex)

@@ -69,6 +69,12 @@ public class ProvidentButton : Button, IExceptionEventControl
 
     // Border
     private int _borderWidth;
+    private Pen? _borderPen;
+    private LinearGradientBrush? _backgroundBrush;
+    private (Rectangle Bounds, Color Start, Color End, LinearGradientMode Direction)? _backgroundBrushKey;
+    private Font? _defaultNormalFont;
+    private Font? _defaultHoverFont;
+    private Font? _defaultPressedFont;
 
     // Internal flags.
     private bool _checked;
@@ -106,6 +112,20 @@ public class ProvidentButton : Button, IExceptionEventControl
     /// <param name="disposing"><see langword="true" /> to release both managed and unmanaged resources; <see langword="false" /> to release only unmanaged resources.</param>
     protected override void Dispose(bool disposing)
     {
+        if (disposing)
+        {
+            _backgroundBrush?.Dispose();
+            _borderPen?.Dispose();
+            _defaultNormalFont?.Dispose();
+            _defaultHoverFont?.Dispose();
+            _defaultPressedFont?.Dispose();
+            _backgroundBrush = null;
+            _borderPen = null;
+            _defaultNormalFont = null;
+            _defaultHoverFont = null;
+            _defaultPressedFont = null;
+        }
+
         _normalFont = null;
         _hoverFont = null;
         _pressedFont = null;
@@ -804,7 +824,7 @@ public class ProvidentButton : Button, IExceptionEventControl
     {
         if (_borderWidth > 0)
         {
-            using Pen borderPen = GetBorderPen();
+            Pen borderPen = GetBorderPen();
             g.DrawRectangle(borderPen, 0, 0, ClientRectangle.Width - 1, ClientRectangle.Height - 1);
         }
     }
@@ -934,31 +954,41 @@ public class ProvidentButton : Button, IExceptionEventControl
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0045:Convert to conditional expression", Justification = "<Pending>")]
     private void DrawBackground(Graphics g)
     {
-        LinearGradientBrush backBrush;
-
         Rectangle actualRectangle = new(ClientRectangle.X, ClientRectangle.Y - 1, ClientRectangle.Width,
             ClientRectangle.Height + 2);
 
+        Color startColor;
+        Color endColor;
+        LinearGradientMode direction;
         if (_pressed)
         {
-            backBrush = new LinearGradientBrush(actualRectangle, _pressedStartColor, _pressedEndColor,
-                _pressedDirection);
-
+            startColor = _pressedStartColor;
+            endColor = _pressedEndColor;
+            direction = _pressedDirection;
         }
         else if (_hover || _checked)
         {
-            backBrush = new LinearGradientBrush(actualRectangle, _hoverStartColor, _hoverEndColor,
-                _hoverDirection);
-
+            startColor = _hoverStartColor;
+            endColor = _hoverEndColor;
+            direction = _hoverDirection;
         }
         else
         {
-            backBrush = new LinearGradientBrush(actualRectangle, _normalStartColor, _normalEndColor,
-                _normalDirection);
+            startColor = _normalStartColor;
+            endColor = _normalEndColor;
+            direction = _normalDirection;
         }
 
-        g.FillRectangle(backBrush, actualRectangle);
-        backBrush.Dispose();
+        var key = (actualRectangle, startColor, endColor, direction);
+        if (_backgroundBrush == null || _backgroundBrushKey != key)
+        {
+            LinearGradientBrush backBrush = new(actualRectangle, startColor, endColor, direction);
+            _backgroundBrush?.Dispose();
+            _backgroundBrush = backBrush;
+            _backgroundBrushKey = key;
+        }
+
+        g.FillRectangle(_backgroundBrush, actualRectangle);
     }
 
     /// <summary>
@@ -1037,28 +1067,35 @@ public class ProvidentButton : Button, IExceptionEventControl
     }
 
     /// <summary>
-    /// Creates the pen object used to draw the text.
+    /// Gets the pen object used to draw the border.
     /// </summary>
     /// <returns>
     /// A <see cref="Pen"/> instance.
     /// </returns>
     private Pen GetBorderPen()
     {
-        Pen borderPen;
+        Color borderColor;
         if (_pressed)
         {
-            borderPen = new Pen(_pressedBorderColor, _borderWidth);
+            borderColor = _pressedBorderColor;
         }
         else if (_hover || _checked)
         {
-            borderPen = new Pen(_hoverBorderColor, _borderWidth);
+            borderColor = _hoverBorderColor;
         }
         else
         {
-            borderPen = new Pen(_normalBorderColor, _borderWidth);
+            borderColor = _normalBorderColor;
         }
 
-        return borderPen;
+        if (_borderPen == null || _borderPen.Color != borderColor || _borderPen.Width != _borderWidth)
+        {
+            Pen borderPen = new(borderColor, _borderWidth);
+            _borderPen?.Dispose();
+            _borderPen = borderPen;
+        }
+
+        return _borderPen;
     }
 
     /// <summary>
@@ -1066,9 +1103,9 @@ public class ProvidentButton : Button, IExceptionEventControl
     /// </summary>
     private void SetDefaults()
     {
-        _normalFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
-        _hoverFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
-        _pressedFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
+        _normalFont = _defaultNormalFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
+        _hoverFont = _defaultHoverFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
+        _pressedFont = _defaultPressedFont = new Font(UiConstants.StandardFontName, UiConstants.StandardFontSize, FontStyle.Regular);
 
         _normalStartColor = DefaultNormalStartColor;
         _normalEndColor = DefaultNormalEndColor;

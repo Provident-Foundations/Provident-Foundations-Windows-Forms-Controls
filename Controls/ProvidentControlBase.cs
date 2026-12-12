@@ -83,12 +83,7 @@ namespace Provident.Foundations.WinForms.Controls
         /// Points to a method to be executed only once the handle for the
         /// control is created.
         /// </summary>
-        private readonly Queue<Action> _futureExecutionTargetList;
-        
-        /// <summary>
-        /// Thread synchronization object to ensure that the future execution target list is only accessed by one thread at a time.
-        /// </summary>
-        private readonly SemaphoreSlim _futureExcutionSync = new(1);
+        private readonly DeferredActionQueue _futureExecutionTargetList;
 
         /// <summary>
         /// List of child controls that are derived from <see cref="ProvidentControlBase"/>. 
@@ -124,8 +119,8 @@ namespace Provident.Foundations.WinForms.Controls
             // Set the base font usage.
             SetDefaultFont();
 
-            // Create the list to store method calls to be executed in the future on the main thread.
-            _futureExecutionTargetList = [];
+            // Create the queue to store method calls to execute after the handle is created.
+            _futureExecutionTargetList = new DeferredActionQueue();
 
             // Create the list to store the list of ProvidentControlBase child controls.
             _childControls = [];
@@ -154,8 +149,8 @@ namespace Provident.Foundations.WinForms.Controls
             // Set the base font usage.
             SetDefaultFont();
 
-            // Create the list to store method calls to be executed in the future on the main thread.
-            _futureExecutionTargetList = [];
+            // Create the queue to store method calls to execute after the handle is created.
+            _futureExecutionTargetList = new DeferredActionQueue();
 
             // Create the list to store the list of ProvidentControlBase child controls.
             _childControls = [];
@@ -199,15 +194,7 @@ namespace Provident.Foundations.WinForms.Controls
 
             if (!IsDisposed && disposing)
             {
-                _futureExcutionSync.Wait();
-                try
-                {
-                    _futureExecutionTargetList.Clear();
-                }
-                finally
-                {
-                    _futureExcutionSync.Release();
-                }
+                _futureExecutionTargetList.Clear();
 
                 _messageBoxService?.Dispose();
             }
@@ -318,15 +305,12 @@ namespace Provident.Foundations.WinForms.Controls
 
             // If there are any methods(s) waiting to be executed, execute them
             // now that the window handle has been created.
-            if (!DesignMode && _futureExecutionTargetList.Count > 0)
+            if (!DesignMode)
             {
-                _futureExcutionSync.Wait();
-                while (_futureExecutionTargetList.Count > 0)
+                foreach (Action target in _futureExecutionTargetList.Drain())
                 {
-                    ExecuteUserMethod(_futureExecutionTargetList.Dequeue());
+                    ExecuteUserMethod(target);
                 }
-                _futureExecutionTargetList.Clear();
-                _futureExcutionSync.Release();
             }
         }
 
@@ -476,39 +460,16 @@ namespace Provident.Foundations.WinForms.Controls
                 // method can be invoked.
                 if (!IsDisposed)
                 {
-                    _futureExcutionSync.Wait();
                     _futureExecutionTargetList.Enqueue(target);
-                    _futureExcutionSync.Release();
                 }
             }
             else
             {
-                if (!InvokeRequired)
+                UiThreadDispatcher.TryDispatch(this, target, ex =>
                 {
-                    try
-                    {
-                        target();
-                    }
-                    catch (Exception ex)
-                    {
-                        LogError(ex);
-                        OnExecutionError(new ExceptionEventArgs(ex));
-                    }
-                }
-                else
-                {
-                    BeginInvoke(() =>
-                    {
-                        try
-                        {
-                            target();
-                        }
-                        catch(Exception ex)
-                        {
-                            OnExecutionError(new ExceptionEventArgs(ex));
-                        }
-                    });
-                }
+                    LogError(ex);
+                    OnExecutionError(new ExceptionEventArgs(ex));
+                });
             }
         }
 

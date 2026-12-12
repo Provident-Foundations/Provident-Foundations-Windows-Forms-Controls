@@ -132,20 +132,15 @@ public class ProvidentTreeView : TreeView, IExceptionEventControl
     /// <param name="actionToExecute">The action to execute.</param>
     protected void ContinueInMainThread(Action actionToExecute)
     {
-        if (IsHandleCreated)
+        if (IsDisposed)
         {
-            try
-            {
-                if (InvokeRequired)
-                    BeginInvoke(actionToExecute);
-                else
-                    actionToExecute();
-            }
-            catch (Exception ex)
-            {
-                OnExecutionError(new ExceptionEventArgs(ex));
-            }
+            return;
         }
+
+        UiThreadDispatcher.TryDispatch(this, actionToExecute, ex =>
+        {
+            OnExecutionError(new ExceptionEventArgs(ex));
+        });
     }
     /// <summary>
     /// Initializes the content of the control when it is first loaded.

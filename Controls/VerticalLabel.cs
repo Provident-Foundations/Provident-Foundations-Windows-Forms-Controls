@@ -20,7 +20,27 @@ public sealed class VerticalLabel : Label, IExceptionEventControl
     public event ExceptionEventHandler? ExecutionError;
     #endregion
 
+    private SolidBrush? _shadowBrush;
+    private SolidBrush? _textBrush;
+
     #region Protected Member Overrides
+    /// <summary>
+    /// Releases the drawing resources used by the control.
+    /// </summary>
+    /// <param name="disposing">Whether to release managed resources.</param>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _shadowBrush?.Dispose();
+            _textBrush?.Dispose();
+            _shadowBrush = null;
+            _textBrush = null;
+        }
+
+        base.Dispose(disposing);
+    }
+
     /// <summary>
     /// Raises the <see cref="System.Windows.Forms.Control.Paint" /> event.
     /// </summary>
@@ -45,8 +65,21 @@ public sealed class VerticalLabel : Label, IExceptionEventControl
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
             Color cColor = Color.FromArgb(65, ForeColor.R, ForeColor.G, ForeColor.B);
-            g.DrawString(Text, Font, new SolidBrush(cColor), 1, 1);
-            g.DrawString(Text, Font, new SolidBrush(ForeColor), 0, 0);
+            if (_shadowBrush == null || _shadowBrush.Color != cColor)
+            {
+                SolidBrush brush = new(cColor);
+                _shadowBrush?.Dispose();
+                _shadowBrush = brush;
+            }
+            if (_textBrush == null || _textBrush.Color != ForeColor)
+            {
+                SolidBrush brush = new(ForeColor);
+                _textBrush?.Dispose();
+                _textBrush = brush;
+            }
+
+            g.DrawString(Text, Font, _shadowBrush, 1, 1);
+            g.DrawString(Text, Font, _textBrush, 0, 0);
         }
         catch(Exception ex)
         {
