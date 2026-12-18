@@ -10,10 +10,11 @@ namespace Provident.Foundations.WinForms.CommonDialogs;
 public class OpenFileProfile : DisposableObjectBase, IOpenFileProfile
 {
     /// <summary>
-    /// Gets or sets a value indicating whether [add extension].
+    /// Gets or sets a value indicating whether the dialog automatically appends
+    /// the default extension to a file name that has no extension.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if [add extension]; otherwise, <c>false</c>.
+    /// <c>true</c> to append <see cref="DefaultExt"/> automatically; otherwise, <c>false</c>.
     /// </value>
     public bool AddExtension { get; set; }
 
@@ -36,21 +37,19 @@ public class OpenFileProfile : DisposableObjectBase, IOpenFileProfile
     public bool AutoUpgradeEnabled { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the dialog box displays a
-    /// warning if the user specifies a file name that does not exist.
+    /// Gets or sets a value indicating whether the dialog verifies that a specified file exists.
     /// </summary>
     /// <value>
-    /// <b>true</b> to display a warning if the user specifies a file name that does not exist; otherwise,
-    /// <b>false</b>. The default value is <b>true</b>.
+    /// <c>true</c> to check for file existence; otherwise, <c>false</c>.
     /// </value>
     public bool CheckFileExists { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the dialog box displays a
-    /// warning if the user specifies a path that does not exist.
+    /// Gets or sets a value indicating whether the dialog displays a warning
+    /// when the user specifies a directory path that does not exist.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if [check path exists]; otherwise, <c>false</c>.
+    /// <c>true</c> to display a warning for a nonexistent path; otherwise, <c>false</c>.
     /// </value>
     public bool CheckPathExists { get; set; }
 
@@ -178,7 +177,7 @@ public class OpenFileProfile : DisposableObjectBase, IOpenFileProfile
     /// Gets or sets the title of the dialog.
     /// </summary>
     /// <value>
-    /// A string containing hte title text of the dialog to be displayed in the title bar of the dialog.
+    /// A string containing the title text displayed in the dialog title bar.
     /// If the value is <b>null</b> or an empty string, the default title is used.
     /// </value>
     public string? Title { get; set; }

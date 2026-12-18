@@ -131,6 +131,8 @@ public static class CommonDialogProvider
             Filter = profile.Filter,
             FilterIndex = profile.FilterIndex,
             InitialDirectory = profile.InitialDirectory,
+            Multiselect = profile.Multiselect,
+            ReadOnlyChecked = profile.ReadOnlyChecked,
             RestoreDirectory = profile.RestoreDirectory,
             SelectReadOnly = profile.SelectReadOnly,
             ShowPreview = profile.ShowPreview,

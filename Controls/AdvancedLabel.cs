@@ -111,10 +111,10 @@ public sealed class AdvancedLabel : Label, IExceptionEventControl
         }
     }
     /// <summary>
-    /// Gets or sets a value indicating whether to use anti-aliasing when drawing the text.
+    /// Gets or sets a value indicating whether to draw a shadow behind the text.
     /// </summary>
     /// <value>
-    ///   <b>true</b> to use anti-aliasing; otherwise, <b>false</b>.
+    /// <b>true</b> to draw a text shadow; otherwise, <b>false</b>.
     /// </value>
     [Category("Appearance"),
      DefaultValue(false),
@@ -227,6 +227,7 @@ public sealed class AdvancedLabel : Label, IExceptionEventControl
         try
         {
             Graphics g = e.Graphics;
+            SetGraphicsState(g);
             TextFormatFlags formatFlags = CreateFormatFlags();
             Rectangle adjustmentRectangle = CreateAdjustmentRectangle();
 
@@ -365,7 +366,6 @@ public sealed class AdvancedLabel : Label, IExceptionEventControl
             OnExecutionError(new ExceptionEventArgs(ex));
         }
     }
-
     /// <summary>
     /// Creates the text format flags.
     /// </summary>

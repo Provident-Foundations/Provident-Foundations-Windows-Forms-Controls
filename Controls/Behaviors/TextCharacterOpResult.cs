@@ -50,11 +50,11 @@ public sealed class TextCharacterOpResult : DisposableObjectBase
     /// </value>
     public string? NewText { get; set; }
     /// <summary>
-    /// Gets or sets a value indicating whether to set the related event handled parameter, if present.
+    /// Gets or sets a value indicating whether the related event is marked as handled.
     /// </summary>
     /// <value>
-    ///   <c>true</c> to mark the event has having been handled; otherwise, <c>false</c> to allow the
-    /// base method to process the event.
+    /// <c>true</c> to mark the event as handled; otherwise, <c>false</c> to allow the base method
+    /// to process the event.
     /// </value>
     public bool SetEventToHandled { get; set; }
     #endregion

@@ -5,12 +5,12 @@ using System.Diagnostics.CodeAnalysis;
 namespace Provident.Foundations.WinForms.CommonDialogs;
 
 /// <summary>
-/// Provides an ellipsis button control that can be used to open a file dialog for selecting a new name
+/// Provides an ellipsis button control that can be used to open a Save As file dialog for selecting a new name
 /// for a file to be saved under.  This control is typically used in conjunction with a text box to 
 /// allow users to browse for a file and display the selected file path in the text box.
 /// </summary>
 /// <seealso cref="ProvidentButton" />
-/// <seealso cref="OpenFileDialog" />
+/// <seealso cref="SaveFileDialog" />
 public class FileSaveAsEllipseButton : ProvidentButton
 {
     #region Private Member Declarations
@@ -51,86 +51,86 @@ public class FileSaveAsEllipseButton : ProvidentButton
 
     #region Public Properties
     /// <summary>
-    /// Gets or sets a value indicating whether [add extension].
+    /// Gets or sets a value indicating whether the dialog automatically appends
+    /// the default extension to a file name that has no extension.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if [add extension]; otherwise, <c>false</c>.
+    /// <c>true</c> to append <see cref="DefaultExt" /> automatically; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-     Description(""),
+     Description("Automatically appends the default file extension to a file name without an extension."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool AddExtension { get => _profile.AddExtension; set => _profile.AddExtension = value; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the file is
-    /// added to the most recently-used file list when opened.
+    /// Gets or sets a value indicating whether the selected file is added
+    /// to the Windows recent-document list after the dialog succeeds.
     /// </summary>
     /// <value>
-    ///   <c>true</c> to add to the global MRU list; otherwise, <c>false</c>.
+    /// <c>true</c> to add the selected file to the recent-document list; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Adds the selected file to the Windows recent-document list."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool AddToRecent { get => _profile.AddToRecent; set => _profile.AddToRecent = value; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the automatic upgrade
-    /// is enabled for the common dialog.
+    /// Gets or sets a value indicating whether the dialog can use the
+    /// newer operating-system presentation and behavior.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if the automatic upgrade is enabled; otherwise, <c>false</c>.
+    /// <c>true</c> to allow automatic use of the modern dialog presentation; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Allows the file dialog to use the newer operating-system presentation."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool AutoUpgradeEnabled { get => _profile.AutoUpgradeEnabled; set => _profile.AutoUpgradeEnabled = value; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the dialog box displays a
-    /// warning if the user specifies a file name that does not exist.
+    /// Gets or sets a value indicating whether the dialog warns when the
+    /// user enters a file name that does not exist.
     /// </summary>
     /// <value>
-    /// <b>true</b> to display a warning if the user specifies a file name that does not exist; otherwise,
-    /// <b>false</b>. The default value is <b>true</b>.
+    /// <c>true</c> to display a warning for a nonexistent file name; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Warns the user when an entered file name does not exist."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool CheckFileExists { get => _profile.CheckFileExists; set => _profile.CheckFileExists = value; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the dialog box displays a
-    /// warning if the user specifies a path that does not exist.
+    /// Gets or sets a value indicating whether the dialog warns when the
+    /// user enters a directory path that does not exist.
     /// </summary>
     /// <value>
-    ///   <c>true</c> if [check path exists]; otherwise, <c>false</c>.
+    /// <c>true</c> to display a warning for a nonexistent directory path; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Warns the user when an entered directory path does not exist."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool CheckPathExists { get => _profile.CheckPathExists; set => _profile.CheckPathExists = value; }
 
     /// <summary>
-    /// Gets or sets the default file extension.
+    /// Gets or sets the default extension appended to file names when
+    /// <see cref="AddExtension" /> is enabled.
     /// </summary>
     /// <value>
-    /// A string specifying the default file extension value, or <b>null</b>
-    /// if not used.
+    /// The extension without a leading period, or <c>null</c> if no default extension is used.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Specifies the default file extension appended by the dialog."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string? DefaultExt { get => _profile.DefaultExt; set => _profile.DefaultExt = value; }
 
     /// <summary>
     /// Gets or sets the current file name filter string, which determines the choices
-    /// that appear in the "Open file type" or "Files of type" box in the dialog box.
+    /// that appear in the "Save as type" box in the dialog.
     /// </summary>
     /// <value>
     /// A string containing filter patterns and descriptions, such as "Text files (*.txt)|*.txt|All files (*.*)|*.*". Each pattern is separated by a vertical bar (|). The description of each filter pattern is optional. If the description is not included, the pattern itself is used as the description. If the filter string is not valid, the dialog box displays all files.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Sets the file-name patterns and descriptions shown in the file-type list."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string? Filter { get => _profile.Filter; set => _profile.Filter = value; }
 
@@ -143,7 +143,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     /// the first filter is used by default.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Sets the one-based index of the initially selected file filter."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public int FilterIndex { get => _profile.FilterIndex; set => _profile.FilterIndex = value; }
 
@@ -157,7 +157,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     /// does not exist, the dialog box will display the current directory instead.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Sets the directory initially displayed when the file dialog opens."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string? InitialDirectory { get => _profile.InitialDirectory; set => _profile.InitialDirectory = value; }
 
@@ -169,7 +169,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     /// while searching for files; otherwise, <c>false</c>. The default value is <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description(""),
+        Description("Restores the previous current directory after the dialog closes."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool RestoreDirectory { get => _profile.RestoreDirectory; set => _profile.RestoreDirectory = value; }
 
@@ -181,7 +181,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     ///   <c>true</c> to show the Help button; otherwise, <b>false</b>. The default value is <b>false</b>.
     /// </value>
     [Browsable(true),
-        Description("Gets or sets a value indicating whether the Help button is displayed in the file dialog."),
+        Description("Displays the Help button in the file dialog."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool ShowHelp { get => _profile.ShowHelp; set => _profile.ShowHelp = value; }
 
@@ -193,7 +193,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     /// is <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description("Gets or sets a value indicating whether to show hidden files in the dialog box."),
+        Description("Shows hidden files and folders in the file dialog."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool ShowHiddenFiles { get => _profile.ShowHiddenFiles; set => _profile.ShowHiddenFiles = value; }
 
@@ -204,30 +204,29 @@ public class FileSaveAsEllipseButton : ProvidentButton
     ///   <c>true</c> to support multi dotted extensions in file names; otherwise, <c>false</c>.
     /// </value>
     [Browsable(true),
-        Description("Gets or sets a value indicating whether to support multi dotted extensions."),
+        Description("Supports file filters containing multiple dotted extensions."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public bool SupportMultiDottedExtensions { get => _profile.SupportMultiDottedExtensions; set => _profile.SupportMultiDottedExtensions = value; }
 
     /// <summary>
-    /// Gets or sets the title of the dialog.
+    /// Gets or sets the text displayed in the Save As dialog title bar.
     /// </summary>
     /// <value>
-    /// A string containing hte title text of the dialog to be displayed in the title bar of the dialog.
-    /// If the value is <b>null</b> or an empty string, the default title is used.
+    /// The title text, or <c>null</c> or an empty string to use the default title.
     /// </value>
     [Browsable(true),
-        Description("The title of the Open File Dialog."),
+        Description("Sets the title text displayed in the Save As dialog."),
      DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string? Title { get => _profile.Title; set => _profile.Title = value; }
 
     /// <summary>
-    /// Gets or sets the text.
+    /// Gets or sets the ellipsis text displayed by the button.
     /// </summary>
     /// <remarks>
-    /// This value cannot be changed.
+    /// This property always displays <c>"..."</c>; assigned values are ignored.
     /// </remarks>
     /// <value>
-    /// A string equal to "...".
+    /// The string <c>"..."</c>.
     /// </value>
     [AllowNull]
     public override string Text
@@ -244,7 +243,7 @@ public class FileSaveAsEllipseButton : ProvidentButton
     #region Protected Method Overrides
     /// <summary>
     /// Raises the <see cref="E:System.Windows.Forms.Control.Click" /> event,
-    /// and displays the Open File dialog.
+    /// and displays the Save As file dialog.
     /// </summary>
     /// <param name="e">
     /// An <see cref="T:System.EventArgs" /> that contains the event data.

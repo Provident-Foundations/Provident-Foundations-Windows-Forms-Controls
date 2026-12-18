@@ -5,10 +5,11 @@ using System.Runtime.InteropServices;
 
 namespace Provident.Foundations.WinForms.Controls;
 
-/// <summary>Displays a decorative, centered heading with a metallic gradient and shadow.</summary>
+/// <summary>Displays a decorative heading with a metallic gradient and shadow.</summary>
 /// <remarks>
 /// This label is intended for short, single-line headings, not ordinary body text. The fill uses
-/// <see cref="Control.ForeColor"/> as its midtone. Path-based text does not provide the same
+/// <see cref="Control.ForeColor"/> as its midtone. Text is positioned using <see cref="Label.TextAlign"/>
+/// within the padded client area. Path-based text does not provide the same
 /// layout, shaping, mnemonic handling, or automatic sizing as a standard label. Set
 /// <see cref="Label.AutoSize"/> to <see langword="false"/> and allow space for the shadow.
 /// The standard <see cref="Control.Paint"/> event is not raised by this custom renderer.
@@ -112,14 +113,33 @@ public class MetallicLabel : Label
         if (string.IsNullOrEmpty(Text) || ClientSize.Width <= 0 || ClientSize.Height <= 0)
             return;
 
+        Rectangle textRectangle = new(
+            Padding.Left,
+            Padding.Top,
+            ClientSize.Width - Padding.Horizontal,
+            ClientSize.Height - Padding.Vertical);
+        if (textRectangle.Width <= 0 || textRectangle.Height <= 0)
+            return;
+
+        ContentAlignment alignment = RtlTranslateContent(TextAlign);
         Graphics graphics = e.Graphics;
         using var format = (StringFormat)StringFormat.GenericTypographic.Clone();
-        format.Alignment = StringAlignment.Center;
-        format.LineAlignment = StringAlignment.Center;
+        format.Alignment = alignment switch
+        {
+            ContentAlignment.TopCenter or ContentAlignment.MiddleCenter or ContentAlignment.BottomCenter => StringAlignment.Center,
+            ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight => StringAlignment.Far,
+            _ => StringAlignment.Near
+        };
+        format.LineAlignment = alignment switch
+        {
+            ContentAlignment.MiddleLeft or ContentAlignment.MiddleCenter or ContentAlignment.MiddleRight => StringAlignment.Center,
+            ContentAlignment.BottomLeft or ContentAlignment.BottomCenter or ContentAlignment.BottomRight => StringAlignment.Far,
+            _ => StringAlignment.Near
+        };
         format.FormatFlags |= StringFormatFlags.NoWrap;
         using var textPath = new GraphicsPath();
         float emSize = Font.SizeInPoints * graphics.DpiY / 72f;
-        textPath.AddString(Text, Font.FontFamily, (int)Font.Style, emSize, ClientRectangle, format);
+        textPath.AddString(Text, Font.FontFamily, (int)Font.Style, emSize, textRectangle, format);
         if (textPath.PointCount == 0) return;
         RectangleF textBounds = textPath.GetBounds();
         if (textBounds.Width <= 0 || textBounds.Height <= 0) return;

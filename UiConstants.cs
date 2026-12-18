@@ -106,7 +106,7 @@ public static class UiConstants
     }
 
     /// <summary>
-    /// Gets the log text for whether or not hte UI handle is created for the calling control or control.
+    /// Gets the log text indicating whether the calling control has created its UI handle.
     /// </summary>
     /// <param name="isHandleCreated">
     /// <b>true</b> if the calling control or control has a handle created by Windows; otherwise, <b>false</b>.
@@ -123,7 +123,7 @@ public static class UiConstants
     /// Gets the log text for when a method is invoked.
     /// </summary>
     /// <param name="typeName">
-    /// A string containing hte type or instance name for the calling object.
+    /// A string containing the type or instance name for the calling object.
     /// </param>
     /// <param name="methodName">
     /// A string containing the method name.

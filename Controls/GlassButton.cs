@@ -46,7 +46,7 @@ public class GlassButton : Button
     private bool _keyPressed;
 
     /// <summary>
-    /// 
+    /// Initializes a new instance of the <see cref="GlassButton"/> class.
     /// </summary>
     public GlassButton()
     {

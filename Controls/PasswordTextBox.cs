@@ -46,7 +46,7 @@ public partial class PasswordTextBox : ProvidentControlBase
     [Category("Appearance"),
      Localizable(true),
      AmbientValue(null),
-     Description(""),
+     Description("The font used to display the password text and control labels."),
      AllowNull]
     public override Font Font
     {
