@@ -12,6 +12,10 @@ but instead of being split into multiple libraries, the code is now combined int
 with specific namespaces for easier use and deployment.
 </div>
 
+### MetallicLabel
+
+`Provident.Foundations.WinForms.Controls.MetallicLabel` is a decorative, centered single-line heading with a metallic gradient, outline, and shadow. Set `Text`, `Font`, and `Size`. The four gradient stops are `GradientStartColor`, `GradientMidColor` (also `ForeColor`), `GradientDarkColor`, and `GradientEndColor`; `GradientDirection` selects the direction. `ShadowEnabled` toggles the shadow, and `ShadowSize` controls its soft-edge radius in 96-DPI pixels (0 is sharp; values are clamped to 0–20). Use a transparent background to show the parent control behind it, leave `AutoSize` off, and allow room for the shadow. Text is supersampled except for very large controls, which use directly antialiased paths to limit memory use. The effect is simulated, not photographic. Path-based text does not replicate a standard label's layout, shaping, mnemonic handling, or `Paint` event; use a standard label for body text and complex scripts.
+
 ### <span style="margin-bottom:0.25px">The **Common** Namespace</span>
 
 <hr style="border: none; height: 1px; background: linear-gradient(to right, #FFC28840, #001A46);">

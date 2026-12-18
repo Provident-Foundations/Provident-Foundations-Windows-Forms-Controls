@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Design;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
-
+    
 namespace Provident.Foundations.WinForms.Controls;
 
 /// <summary>
