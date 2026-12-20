@@ -130,6 +130,18 @@
     <value>..\Resources\EnabledStar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>For the Rating control.</comment>
   </data>
+  <data name="FileSizeBytes" xml:space="preserve">
+    <value>{0} bytes</value>
+    <comment>File size in bytes; {0} is the numeric size.</comment>
+  </data>
+  <data name="FileSizeKilobytes" xml:space="preserve">
+    <value>{0:###,###,###,###,##0.0##} KB</value>
+    <comment>File size in kilobytes; {0} is the numeric size.</comment>
+  </data>
+  <data name="FileSizeMegabytes" xml:space="preserve">
+    <value>{0:###,###,###,###,##0.0##} MB</value>
+    <comment>File size in megabytes; {0} is the numeric size.</comment>
+  </data>
   <data name="HideItemIcon" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\HideItem.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
     <comment>For the Password Text Box.</comment>

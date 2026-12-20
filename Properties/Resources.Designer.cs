@@ -19,7 +19,7 @@ namespace Provident.Foundations.WinForms.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "18.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "4.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resources {
@@ -87,6 +87,33 @@ namespace Provident.Foundations.WinForms.Properties {
             get {
                 object obj = ResourceManager.GetObject("EnabledStar", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} bytes.
+        /// </summary>
+        internal static string FileSizeBytes {
+            get {
+                return ResourceManager.GetString("FileSizeBytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:###,###,###,###,##0.0##} KB.
+        /// </summary>
+        internal static string FileSizeKilobytes {
+            get {
+                return ResourceManager.GetString("FileSizeKilobytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:###,###,###,###,##0.0##} MB.
+        /// </summary>
+        internal static string FileSizeMegabytes {
+            get {
+                return ResourceManager.GetString("FileSizeMegabytes", resourceCulture);
             }
         }
         

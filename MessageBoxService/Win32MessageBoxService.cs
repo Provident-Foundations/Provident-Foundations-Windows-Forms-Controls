@@ -26,7 +26,7 @@ public sealed class Win32MessageBoxService(IWin32Window? parentWindowHandle) : D
     /// </returns>
     public bool GetUserConfirmation(string caption, string message)
     {
-        DialogResult result = System.Windows.Forms.MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        DialogResult result = MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         return result == DialogResult.Yes;
     }
 
@@ -44,7 +44,7 @@ public sealed class Win32MessageBoxService(IWin32Window? parentWindowHandle) : D
     /// </returns>
     public DialogResult GetUserGeneralConfirmation(string caption, string message)
     {
-        return System.Windows.Forms.MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        return MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public sealed class Win32MessageBoxService(IWin32Window? parentWindowHandle) : D
     /// </param>
     public void ShowError(string caption, string message)
     {
-        System.Windows.Forms.MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(parentWindowHandle, message, caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     /// <summary>
@@ -81,6 +81,6 @@ public sealed class Win32MessageBoxService(IWin32Window? parentWindowHandle) : D
     /// </returns>
     public DialogResult ShowMessage(string caption, string message, MessageBoxButtons buttons, MessageBoxIcon icon)
     {
-        return System.Windows.Forms.MessageBox.Show(parentWindowHandle, message, caption, buttons, icon);
+        return MessageBox.Show(parentWindowHandle, message, caption, buttons, icon);
     }
 }

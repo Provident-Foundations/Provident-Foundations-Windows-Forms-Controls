@@ -2,6 +2,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Win32;
 using Provident.Foundations.Constants;
+using Provident.Foundations.WinForms.Properties;
+using System.Globalization;
 
 namespace Provident.Foundations.WinForms.Shell;
 
@@ -11,7 +13,9 @@ namespace Provident.Foundations.WinForms.Shell;
 public static class FileShellInfo
 {
     #region Static Logging Mechanism
-
+    /// <summary>
+    /// The static logging instance.
+    /// </summary>
     private static ILogger _logger = NullLogger.Instance;
 
     /// <summary>
@@ -25,6 +29,9 @@ public static class FileShellInfo
         _logger = loggerFactory?.CreateLogger(typeof(FileShellInfo).FullName!)
                  ?? NullLogger.Instance;
 
+    /// <summary>
+    /// The static file type cahce data.
+    /// </summary>
     private static readonly Dictionary<string, string> _fileTypeCache = new(StringComparer.OrdinalIgnoreCase);
     #endregion
 
@@ -71,21 +78,17 @@ public static class FileShellInfo
     /// </returns>
     public static string FormatFileSize(long originalSize)
     {
-        string result;
         if (originalSize < 1024L)
         {
-            result = originalSize.ToString() + " bytes";
-        }
-        else if (originalSize < 1048576L)
-        {
-            result = (originalSize / 1024f).ToString("###,###,###,###,##0.0##") + " KB";
-        }
-        else
-        {
-            result = (originalSize / 1048576f).ToString("###,###,###,###,##0.0##") + " MB";
+            return string.Format(CultureInfo.CurrentCulture, Resources.FileSizeBytes, originalSize);
         }
 
-        return result;
+        if (originalSize < 1048576L)
+        {
+            return string.Format(CultureInfo.CurrentCulture, Resources.FileSizeKilobytes, originalSize / 1024f);
+        }
+
+        return string.Format(CultureInfo.CurrentCulture, Resources.FileSizeMegabytes, originalSize / 1048576f);
     }
     /// <summary>
     /// Gets the related application.
