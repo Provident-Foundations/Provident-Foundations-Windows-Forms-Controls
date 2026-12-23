@@ -209,8 +209,8 @@ public class MetallicLabel : Label
 
     private void DrawBlurredShadow(Graphics graphics, GraphicsPath shadowPath, float scaleX, float scaleY, int sampleScale)
     {
-        int paddingX = (int)Math.Ceiling(_shadowSize * scaleX) + 2;
-        int paddingY = (int)Math.Ceiling(_shadowSize * scaleY) + 2;
+        int paddingX = (int)System.Math.Ceiling(_shadowSize * scaleX) + 2;
+        int paddingY = (int)System.Math.Ceiling(_shadowSize * scaleY) + 2;
         RectangleF pathBounds = shadowPath.GetBounds();
         pathBounds.Inflate(paddingX, paddingY);
         Rectangle effect = Rectangle.Intersect(ClientRectangle, Rectangle.Ceiling(pathBounds));
@@ -249,7 +249,7 @@ public class MetallicLabel : Label
                 Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), row, 0, row.Length);
                 for (int x = 0; x < width; x++) alpha[y * width + x] = row[x * 4 + 3];
             }
-
+            
             int radiusX = (int)Math.Round(_shadowSize * scaleX * sampleScale);
             int radiusY = (int)Math.Round(_shadowSize * scaleY * sampleScale);
             byte[] scratch = new byte[alpha.Length];

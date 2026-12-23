@@ -203,7 +203,7 @@ public class GlassPanel : Panel
         get => _glassOpacity;
         set
         {
-            int opacity = Math.Clamp(value, 0, 255);
+            int opacity = System.Math.Clamp(value, 0, 255);
             if (_glassOpacity == opacity)
             {
                 return;

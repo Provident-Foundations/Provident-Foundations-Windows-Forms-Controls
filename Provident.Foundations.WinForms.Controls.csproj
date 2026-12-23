@@ -20,9 +20,9 @@
 	  <PackageLicenseFile>License.txt</PackageLicenseFile>
 	  <PackageId>Provident.Foundations.WinForms.Controls</PackageId>
 	  <Title>Provident.Foundations Windows Forms UI Framework</Title>
-	  <Version>11.92.1.0</Version>
-	  <FileVersion>11.92.1.0</FileVersion>
-	  <AssemblyVersion>11.92.1.0</AssemblyVersion>
+	  <Version>11.95.1.0</Version>
+	  <FileVersion>11.95.1.0</FileVersion>
+	  <AssemblyVersion>11.95.1.0</AssemblyVersion>
 	  <Authors>Sam Jones</Authors>
 	  <Product>Provident Foundations Framework</Product>
 	  <Description>A general-purpose Windows UI Controls library for Desktop Applications.</Description>
@@ -47,7 +47,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Provident.Foundations" Version="11.98.5" />
+    <PackageReference Include="Provident.Foundations" Version="11.98.8.1" />
   </ItemGroup>
 
   <ItemGroup>
